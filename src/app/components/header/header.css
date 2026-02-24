@@ -1,0 +1,107 @@
+.header {
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow-sm);
+}
+
+.container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+.header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 4rem;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.logo-icon {
+    font-size: 1.5rem;
+}
+
+.nav-list {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    list-style: none;
+}
+
+.nav-list a {
+    color: var(--text-muted);
+    font-weight: 500;
+    padding: 0.5rem 0.25rem;
+}
+
+.nav-list a:hover,
+.nav-list a.active {
+    color: var(--primary);
+}
+
+.nav-btn {
+    background-color: var(--primary);
+    color: white !important;
+    padding: 0.5rem 1.25rem !important;
+    border-radius: var(--radius);
+    transition: var(--transition);
+}
+
+.nav-btn:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+.nav-btn-outline {
+    border: 1px solid var(--border);
+    padding: 0.5rem 1.25rem !important;
+    border-radius: var(--radius);
+}
+
+.nav-btn-outline:hover {
+    border-color: var(--primary);
+    background-color: #f0f7ff;
+}
+
+.nav-btn-logout {
+    background: transparent;
+    border: 1px solid var(--error);
+    color: var(--error);
+    padding: 0.5rem 1.25rem;
+    border-radius: var(--radius);
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.nav-btn-logout:hover {
+    background-color: var(--error);
+    color: white;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    background-color: #f8fafc;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+}
+
+.user-name {
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.9rem;
+}

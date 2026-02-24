@@ -1,0 +1,190 @@
+<div class="admin-dashboard">
+    <div class="container">
+
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <h1>🛠️ Admin Dashboard</h1>
+            <div class="header-actions">
+                <a routerLink="/categories" class="btn btn-secondary">📂 Categories</a>
+                <a routerLink="/parts" class="btn btn-primary">🔩 Parts</a>
+            </div>
+        </div>
+
+        <!-- Stats Grid (5 cards) -->
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <div class="stat-icon">📦</div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Parts</span>
+                    <span class="stat-value">{{ isLoading() ? '—' : totalParts() }}</span>
+                </div>
+            </div>
+            <div class="stat-card indigo">
+                <div class="stat-icon">📂</div>
+                <div class="stat-info">
+                    <span class="stat-label">Categories</span>
+                    <span class="stat-value">{{ isLoading() ? '—' : totalCategories() }}</span>
+                </div>
+            </div>
+            <div class="stat-card teal">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Users</span>
+                    <span class="stat-value">{{ isLoading() ? '—' : totalUsers() }}</span>
+                </div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-icon">🛒</div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Sales</span>
+                    <span class="stat-value">{{ isLoading() ? '—' : totalSales() }}</span>
+                </div>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <span class="stat-label">Revenue</span>
+                    <span class="stat-value">₹{{ isLoading() ? '—' : totalRevenue() }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Nav Cards -->
+        <div class="quick-nav">
+            <a routerLink="/categories" class="nav-card">
+                <span class="nav-icon">📂</span>
+                <div class="nav-info">
+                    <strong>Categories</strong>
+                    <span>Add, edit and manage part categories</span>
+                </div>
+                <span class="nav-arrow">→</span>
+            </a>
+            <a routerLink="/parts" class="nav-card">
+                <span class="nav-icon">🔩</span>
+                <div class="nav-info">
+                    <strong>Parts</strong>
+                    <span>Manage all spare parts and stock</span>
+                </div>
+                <span class="nav-arrow">→</span>
+            </a>
+
+        </div>
+
+        <!-- Dashboard Content: Recent Parts + Recent Sales side-by-side -->
+        <div class="dashboard-content">
+
+            <!-- Recent Parts -->
+            <div class="content-card">
+                <div class="card-header">
+                    <h2>Recent Parts</h2>
+                    <a routerLink="/parts" class="view-all">View All →</a>
+                </div>
+                @if (isLoading()) {
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading…</p>
+                </div>
+                } @else if (recentParts().length === 0) {
+                <div class="empty-state">
+                    <p>No parts yet. <a routerLink="/parts">Add your first part →</a></p>
+                </div>
+                } @else {
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Brand</th>
+                                <th>Vehicle</th>
+                                <th>Stock</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (part of recentParts(); track part.id) {
+                            <tr>
+                                <td><strong>{{ part.name }}</strong></td>
+                                <td>{{ part.brand }}</td>
+                                <td>
+                                    <span class="vehicle-chip {{ part.vehicle_type }}">{{ part.vehicle_type }}</span>
+                                </td>
+                                <td>
+                                    <span class="stock-badge" [class.low]="part.stock < 10">{{ part.stock }}</span>
+                                </td>
+                                <td>₹{{ part.selling_price }}</td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                }
+            </div>
+
+            <!-- Recent Sales -->
+            <div class="content-card">
+                <div class="card-header">
+                    <h2>Recent Sales</h2>
+                </div>
+                @if (isLoading()) {
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading…</p>
+                </div>
+                } @else if (recentSales().length === 0) {
+                <div class="empty-state">
+                    <p>No sales yet. <a routerLink="/shop">Go to Shop →</a></p>
+                </div>
+                } @else {
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Part</th>
+                                <th>User</th>
+                                <th>Qty</th>
+                                <th>Total</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (sale of recentSales(); track sale.id) {
+                            <tr>
+                                <td><strong>{{ sale.part_name || sale.part }}</strong></td>
+                                <td>{{ sale.user_name || sale.user }}</td>
+                                <td>{{ sale.quantity }}</td>
+                                <td class="revenue-cell">₹{{ sale.total_amount }}</td>
+                                <td>
+                                    <button class="delete-sale-btn" (click)="openDeleteSaleModal(sale)">🗑️
+                                        Delete</button>
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Delete Sale Confirmation Modal -->
+@if (showDeleteSaleModal()) {
+<div class="modal-overlay" (click)="closeDeleteSaleModal()">
+    <div class="modal modal-sm" (click)="$event.stopPropagation()">
+        <div class="modal-header danger">
+            <h2>🗑️ Delete Sale</h2>
+            <button class="modal-close" (click)="closeDeleteSaleModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <p>Delete the sale for <strong>"{{ deletingSaleName() }}"</strong>?</p>
+            <p class="warning-text">Stock will be restored automatically.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" (click)="closeDeleteSaleModal()">Cancel</button>
+            <button class="btn btn-danger" (click)="confirmDeleteSale()">Delete</button>
+        </div>
+    </div>
+</div>
+}

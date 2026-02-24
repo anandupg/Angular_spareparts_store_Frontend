@@ -1,0 +1,34 @@
+<header class="header">
+    <div class="container">
+        <div class="header-inner">
+            <a routerLink="/" class="logo">
+                <span class="logo-icon">⚙️</span>
+                <span class="logo-text">{{ brandName() }}</span>
+
+            </a>
+
+            <nav class="nav">
+                <ul class="nav-list">
+                    @if (authService.getUserRole() !== 'admin' && authService.isLoggedIn()) {
+                    <li><a routerLink="/home" routerLinkActive="active">Home</a></li>
+                    <li><a routerLink="/shop" routerLinkActive="active">🛒 Shop</a></li>
+                    }
+                    @if (authService.getUserRole() === 'admin') {
+                    <li><a routerLink="/admin" routerLinkActive="active">Dashboard</a></li>
+                    <li><a routerLink="/categories" routerLinkActive="active">Categories</a></li>
+                    <li><a routerLink="/parts" routerLinkActive="active">Parts</a></li>
+                    }
+                    @if (!authService.isLoggedIn()) {
+                    <li><a routerLink="/login" routerLinkActive="active" class="nav-btn-outline">Login</a></li>
+                    <li><a routerLink="/register" routerLinkActive="active" class="nav-btn">Register</a></li>
+                    } @else {
+                    <li class="user-info">
+                        <span class="user-name">👤 {{ authService.currentUser()?.username }}</span>
+                    </li>
+                    <li><button (click)="logout()" class="nav-btn-logout">Logout</button></li>
+                    }
+                </ul>
+            </nav>
+        </div>
+    </div>
+</header>

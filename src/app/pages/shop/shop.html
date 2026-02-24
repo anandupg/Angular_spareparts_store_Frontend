@@ -1,0 +1,126 @@
+<div class="shop-page">
+    <div class="container">
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1>🛒 Spare Parts Shop</h1>
+                <p class="page-subtitle">Browse and purchase spare parts</p>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        @if (successMsg()) {
+        <div class="alert alert-success">✅ {{ successMsg() }}</div>
+        }
+        @if (errorMsg()) {
+        <div class="alert alert-error">⚠️ {{ errorMsg() }}</div>
+        }
+
+        <!-- Search & Filter Bar -->
+        <div class="filter-bar">
+            <input type="text" class="search-input" placeholder="🔍  Search parts by name or brand…"
+                (input)="onSearch($event)" />
+
+            <div class="category-tabs">
+                <button class="cat-tab" [class.active]="selectedCategory() === 'all'"
+                    (click)="setCategory('all')">All</button>
+                @for (cat of categories(); track cat.id) {
+                <button class="cat-tab" [class.active]="selectedCategory() === cat.id" (click)="setCategory(cat.id)">{{
+                    cat.name }}</button>
+                }
+            </div>
+        </div>
+
+        <!-- Loading -->
+        @if (isLoading()) {
+        <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading parts…</p>
+        </div>
+        } @else if (filteredParts().length === 0) {
+        <div class="empty-state">
+            <span class="empty-icon">🔩</span>
+            <p>No parts found.</p>
+        </div>
+        } @else {
+
+        <!-- Parts Grid -->
+        <div class="parts-grid">
+            @for (part of filteredParts(); track part.id) {
+            <div class="part-card" [class.out-of-stock]="part.stock === 0">
+                <div class="part-vehicle-badge {{ part.vehicle_type }}">{{ part.vehicle_type }}</div>
+                <div class="part-icon">🔩</div>
+                <div class="part-info">
+                    <h3 class="part-name">{{ part.name }}</h3>
+                    <p class="part-brand">{{ part.brand }}</p>
+                    <p class="part-category">{{ getCategoryName(part.category) }}</p>
+                </div>
+                <div class="part-footer">
+                    <div class="part-price">₹{{ part.selling_price }}</div>
+                    <div class="part-stock" [class.low]="part.stock < 10 && part.stock > 0"
+                        [class.out]="part.stock === 0">
+                        @if (part.stock > 0) {
+                        {{ part.stock }} in stock
+                        } @else {
+                        Out of stock
+                        }
+                    </div>
+                    <button class="btn-buy" (click)="openBuyModal(part)" [disabled]="part.stock === 0">
+                        @if (part.stock === 0) { Unavailable } @else { Buy Now }
+                    </button>
+                </div>
+            </div>
+            }
+        </div>
+        }
+    </div>
+</div>
+
+<!-- Buy Modal -->
+@if (showBuyModal() && selectedPart()) {
+<div class="modal-overlay" (click)="closeBuyModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>🛒 Purchase Part</h2>
+            <button class="modal-close" (click)="closeBuyModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="buy-part-info">
+                <div class="buy-part-icon">🔩</div>
+                <div>
+                    <p class="buy-part-name">{{ selectedPart()!.name }}</p>
+                    <p class="buy-part-brand">{{ selectedPart()!.brand }} · {{ selectedPart()!.vehicle_type }}</p>
+                    <p class="buy-unit-price">Unit Price: <strong>₹{{ selectedPart()!.selling_price }}</strong></p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="buy-qty">Quantity</label>
+                <div class="qty-row">
+                    <button class="qty-btn" (click)="buyQuantity.set(buyQuantity() - 1)"
+                        [disabled]="buyQuantity() <= 1">−</button>
+                    <input id="buy-qty" type="number" class="qty-input" [(ngModel)]="buyQuantity"
+                        [ngModel]="buyQuantity()" (ngModelChange)="buyQuantity.set($event)" min="1"
+                        [max]="selectedPart()!.stock" />
+                    <button class="qty-btn" (click)="buyQuantity.set(buyQuantity() + 1)"
+                        [disabled]="buyQuantity() >= selectedPart()!.stock">+</button>
+                </div>
+                <p class="stock-hint">Available: {{ selectedPart()!.stock }} units</p>
+            </div>
+
+            <div class="buy-total">
+                <span>Total Amount</span>
+                <strong class="total-price">₹{{ totalPrice.toFixed(2) }}</strong>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" (click)="closeBuyModal()">Cancel</button>
+            <button class="btn btn-buy-confirm" (click)="confirmBuy()"
+                [disabled]="isBuying() || buyQuantity() < 1 || buyQuantity() > selectedPart()!.stock">
+                {{ isBuying() ? 'Processing…' : 'Confirm Purchase' }}
+            </button>
+        </div>
+    </div>
+</div>
+}
